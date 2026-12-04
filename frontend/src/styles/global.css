@@ -251,3 +251,10 @@ h2 {
     max-height: 90dvh;
   }
 }
+/* 开展与布展回执 */
+.legend-item { margin-right: 12px; font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 12px; line-height: 20px; }
+.tag-ok { background: #e6f4ea; border-color: #9ccf9c; color: #1c6b33; }
+.tag-bad { background: #fdecec; border-color: #e6a3a3; color: #a12a2a; }
+.muted { color: var(--muted); }
+.receipt-json { max-height: 260px; overflow: auto; background: #f6f8fb; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; }

@@ -11,9 +11,13 @@ from app.services.restore_accept import RestoreAcceptService
 from app.services.env_monitor import EnvMonitorService
 from app.services.pest_control import PestControlService
 from app.services.exhibit_plan import ExhibitPlanService
+from app.services.exhibit_item import ExhibitItemService
+from app.services.exhibit_guide import ExhibitGuideService
+from app.services.exhibit_receipt import ExhibitReceiptService
 from app.services.loan_out import LoanOutService
 from app.services.transport_record import TransportRecordService
 from app.services.insurance_policy import InsurancePolicyService
+from app.services.insurance_endorsement import InsuranceEndorsementService
 from app.services.digitize_project import DigitizeProjectService
 from app.services.skill_training import SkillTrainingService
 from app.services.research_pub import ResearchPubService
@@ -31,9 +35,13 @@ SERVICES: dict[str, BaseModuleService] = {
     "env_monitor": EnvMonitorService(),
     "pest_control": PestControlService(),
     "exhibit_plan": ExhibitPlanService(),
+    "exhibit_item": ExhibitItemService(),
+    "exhibit_guide": ExhibitGuideService(),
+    "exhibit_receipt": ExhibitReceiptService(),
     "loan_out": LoanOutService(),
     "transport_record": TransportRecordService(),
     "insurance_policy": InsurancePolicyService(),
+    "insurance_endorsement": InsuranceEndorsementService(),
     "digitize_project": DigitizeProjectService(),
     "skill_training": SkillTrainingService(),
     "research_pub": ResearchPubService(),

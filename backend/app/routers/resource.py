@@ -102,7 +102,6 @@ def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResu
     entry, message = service.run_action(entry_id, payload.action.strip())
     return ActionResult(ok=entry is not None, message=message, entry=entry)
 
-
 # ── 跨模块聚合查询端点 ──────────────────────────────────────────────
 
 

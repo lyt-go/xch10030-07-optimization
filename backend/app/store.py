@@ -1,4 +1,9 @@
-"""Durable module records; a write transaction holds its snapshot through validation."""
+"""Durable module records; a write transaction holds its snapshot through validation.
+
+The store supports transactions spanning several modules so that one business
+operation (for example an insurance endorsement submitted together with the
+installation group's sign-back) either commits completely or not at all.
+"""
 
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
@@ -32,16 +37,37 @@ class Store:
 
     @contextmanager
     def edit(self, module):
+        with self.edit_many([module]) as records:
+            yield records[module]
+
+    @contextmanager
+    def edit_many(self, modules):
+        """Open one BEGIN IMMEDIATE transaction covering all ``modules``.
+
+        Nested calls reuse the transaction already open in this context.  Any
+        module a nested call touches is added to the same snapshot so that all
+        of its writes are persisted by the outermost transaction.
+        """
+        active = self.active.get()
+        if active is not None:
+            db, records = active
+            for module in modules:
+                records.setdefault(module, self.read(db, module))
+            yield records
+            return
+
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            records = self.read(db, module)
-            token = self.active.set((db, module, records))
+            records = {module: self.read(db, module) for module in modules}
+            token = self.active.set((db, records))
             try:
-                yield
-                db.execute(
-                    "UPDATE modules SET records=? WHERE name=?",
-                    (json.dumps(records, ensure_ascii=False), module),
-                )
+                yield records
+                for module, rows in records.items():
+                    db.execute(
+                        "INSERT INTO modules(name, records) VALUES (?,?) "
+                        "ON CONFLICT(name) DO UPDATE SET records=excluded.records",
+                        (module, json.dumps(rows, ensure_ascii=False)),
+                    )
             finally:
                 self.active.reset(token)
 
@@ -58,8 +84,12 @@ class Store:
     def rows(self, module):
         active = self.active.get()
         if active:
-            db, current, records = active
-            return records if module == current else self.read(db, module)
+            db, records = active
+            if module not in records:
+                # Copy-on-read: a transaction that touches another module
+                # (for example 展品 → 布展回执) persists that module too.
+                records[module] = self.read(db, module)
+            return records[module]
         with closing(self.connect()) as db:
             return self.read(db, module)
 
